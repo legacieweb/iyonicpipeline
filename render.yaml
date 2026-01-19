@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: iyonicorp-backend
+    env: node
+    plan: free
+    buildCommand: cd backend && npm install
+    startCommand: cd backend && npm start
+    envVars:
+      - key: MONGODB_URI
+        fromService:
+          name: iyonicorp-db
+          type: pserv
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PORT
+        value: 5000
+      - key: CLIENT_URL
+        fromService:
+          name: iyonicorp-frontend
+          type: web
+          property: origin
+      - key: EMAIL_SERVICE
+        value: gmail
+      - key: EMAIL_USER
+        value: iyonicorp@gmail.com
+      - key: EMAIL_PASSWORD
+        value: dikfirjarvijwskx
+
+  - type: web
+    name: iyonicorp-frontend
+    env: static
+    plan: free
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/build
+    envVars:
+      - key: REACT_APP_API_URL
+        fromService:
+          name: iyonicorp-backend
+          type: web
+          property: origin
+
+  - type: pserv
+    name: iyonicorp-db
+    env: mongodb
+    plan: free
